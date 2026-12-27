@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Product } from "../../types";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import usePaged from "../../hooks/usePaged";
-import api from "../../services/api";
+import useCategoryNames from "../../hooks/useCategoryNames";
 import { deleteProduct } from "../../services/productService";
 import { getApiErrorMessage } from "../../utils/errors";
 import { formatPrice, pluralize } from "../../utils/formatters";
@@ -22,10 +22,7 @@ export default function AdminProductsPage() {
   useDocumentTitle("Manage products");
   const { items: products, total, status, reload, field, select, pager } = usePaged<Product>("/admin/products");
   const error = "Unable to load products.";
-  const [categories, setCategories] = useState<string[]>([]);
-  useEffect(() => {
-    api.get<{ categories: { name: string }[] }>("/categories").then((r) => setCategories(r.data.categories.map((c) => c.name)), () => {});
-  }, []);
+  const categories = useCategoryNames();
 
   // "add" | "edit" | null — which modal (if any) is open, and for edit, which product.
   const [modal, setModal] = useState<ProductModalState>({ mode: null, product: null });
@@ -89,7 +86,7 @@ export default function AdminProductsPage() {
               <tr key={product._id}>
                 <td>
                   <div className="admin-table__thumb">
-                    <ProductImage src={product.image} alt={product.name} />
+                    <ProductImage src={product.image} alt={product.name} variant="thumb" />
                   </div>
                 </td>
                 <td data-label="Name">

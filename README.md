@@ -64,44 +64,36 @@ Product and order prices are stored as decimal amounts. Payment, commission and 
 
 ```text
 multi-vendor-ecommerce/
-├── .gitignore
 ├── backend/
 │   ├── scripts/          Seeding and maintenance scripts
 │   ├── src/
 │   │   ├── config/       Database and Cloudinary setup
-│   │   ├── controllers/  Request handlers
-│   │   ├── middleware/   Authentication, roles, uploads and transactions
-│   │   ├── models/       Mongoose models
-│   │   ├── routes/       Express API routes
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
 │   │   ├── services/     Safepay and payment settlement
 │   │   ├── types/
 │   │   └── utils/
 │   ├── tests/            API and webhook tests
 │   ├── .env.example
-│   ├── package.json
 │   └── server.ts
 ├── frontend/
-│   ├── public/           Static assets
+│   ├── public/
 │   ├── src/
-│   │   ├── assets/
-│   │   ├── components/   Shared UI, shopping, seller and admin components
-│   │   ├── context/      Authentication, cart, theme and toast state
+│   │   ├── components/
+│   │   ├── context/
 │   │   ├── hooks/
 │   │   ├── layouts/
 │   │   ├── pages/
 │   │   ├── services/     API client functions
 │   │   ├── styles/
 │   │   └── utils/
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.ts
-├── qa/                   Browser QA script, report and screenshots
+│   └── .env.example
+├── qa/                   Browser QA script and report
 ├── package.json          Commands for the whole project
 └── README.md
 ```
-
-The tree shows the source and configuration directories; generated `node_modules/` and `dist/` folders and local `.env` files are not included.
 
 ## Requirements
 
@@ -335,7 +327,96 @@ The tests use ports 5055 to 5059 and 5077 to 5079. Optional settings in `backend
 
 `npm run lint` in `frontend/` currently checks JavaScript files only. TypeScript sources are checked by `npm run typecheck`.
 
+`npm test` in `frontend/` runs the image URL tests (Node 22.18 or newer). `qa/cache_qa.py` checks image and caching behaviour; its setup is described at the top of the file.
+
 The browser script `qa/browser_qa.py` needs Python with Playwright, a local MongoDB and both production builds served locally. It deletes the `qa_test` database. Its recorded results are in [qa/REPORT.md](qa/REPORT.md).
+
+## Caching and Image Performance
+
+### Images
+
+`frontend/src/utils/images.ts` builds sized URLs at display time. Stored URLs and original files are not changed.
+
+| Variant | Used for | Widths | Quality |
+| --- | --- | --- | --- |
+| `thumb` | cart, order, seller and admin rows, logos | 96, 192, 288 | `q_auto` |
+| `card` | product cards, admin details drawer | 240, 360, 480, 720 | `q_auto` |
+| `hero` | home page showcase | 360, 560, 800, 1080 | `q_auto` |
+| `detail` | product details photo | 480, 800, 1200, 1600 | `q_auto:best` |
+
+- Cloudinary public uploads get `f_auto`, the quality above and `c_limit,w_…` (never enlarged).
+- Unsplash sample images get `auto=format`, `w` and `q`.
+- Signed, private, authenticated and other hosts' URLs are used unchanged.
+- If a sized URL fails, the stored URL is tried once, then the placeholder icon is shown.
+- Below-the-fold images are lazy. The product photo and the first hero tile have high priority. The first four catalogue cards and the other hero tiles load eagerly.
+- Images carry `width` and `height`; their containers keep fixed boxes and a muted background while loading.
+
+### Uploads, CDN and browser caching
+
+An upload's Cloudinary `public_id` is a hash of the file content, with `overwrite: false`. The same file is stored once. A different file gets a different URL, so a cached image can never stand in for a new one. Images uploaded earlier keep their versioned URLs. Delivery and its cache headers are handled by Cloudinary's CDN.
+
+The frontend build gives files in `dist/assets/` content hashes. This repository has no hosting configuration and Express does not serve the frontend, so set these on whichever static host is used:
+
+| Path | `Cache-Control` |
+| --- | --- |
+| `/assets/*` | `public, max-age=31536000, immutable` |
+| `index.html` and other unhashed files | `no-cache` |
+
+Make sure a missing `/assets/` file returns 404 rather than `index.html` with the long-lived header.
+
+### API (HTTP)
+
+| Request | `Cache-Control` |
+| --- | --- |
+| `GET /api/products`, `/api/products/:id`, `/api/categories`, `/api/reviews/product/:id` without a token, successful | `public, no-cache` |
+| The same with a token, or failing | `no-store` |
+| Everything else under `/api` | `no-store` |
+
+`no-cache` allows a copy to be kept but requires revalidation before each use. Express's ETag turns an unchanged response into an empty `304`. This saves transfer, not database work. There is no `max-age`, so edits and deletions are visible on the next request. The frontend reads the public catalogue without the login token (`services/publicApi.ts`).
+
+### API (TanStack Query)
+
+`frontend/src/lib/queryClient.ts` holds only the public product list, product details and category names.
+
+| Data | `staleTime` | Notes |
+| --- | --- | --- |
+| Product list | 20 s | shared by header, footer, home, catalogue and related products |
+| Product details | 0 | shown from cache, rechecked on every visit |
+| Category names | 5 min | admin filter and product form |
+
+`gcTime` is 10 minutes; queries refetch on window focus and reconnect.
+
+**Invalidation:** after any write through the shared API client to products, categories, orders, payments, refunds, reviews, admin or seller paths (and after a rejected cart change), unused catalogue entries are removed and visible ones refetched. Changes made by other people appear on the next refetch; there is no live push.
+
+Carts, checkout, orders, payments, refunds, finance, account and admin records are not put in this cache. Checkout uses the cart from the server, and the server checks price and stock when the order is placed.
+
+### Redis
+
+Not added. The API runs as a single service on MongoDB, public reads are revalidated rather than recomputed from a shared cache, and nothing measured here shows the database to be a bottleneck. Consider Redis (or an equivalent) if the API runs on several instances and catalogue queries become slow under load; server-side pagination and indexes should come first. It would also need invalidation on every stock, price, product and seller-status change.
+
+### Test results (27 December 2026)
+
+| Check | Result |
+| --- | --- |
+| Backend and frontend type check and build | passed |
+| `npm run lint` (JavaScript files only) | passed |
+| Backend API tests, local MongoDB replica set | 64/64 (60 existing, 4 new) |
+| Image URL unit tests | 3/3 |
+| `qa/cache_qa.py`, headless Chromium | 17/17 |
+| `qa/browser_qa.py`, updated for the current UI | 10/10 steps, no horizontal overflow reported |
+
+- Requested widths for the first catalogue card: 240 (390 px phone), 360 (1280 px), 720 (1280 px at 2x).
+- A repeat visit to the catalogue received `304` for the product list.
+- With 12 products, Chromium fetched all card images before scrolling, because its lazy-loading margin covers that distance. A saving from lazy loading was therefore not observed.
+- Home page cumulative layout shift was 0.065 in that run; it was not compared with the earlier build.
+- The JavaScript bundle grew from 521 kB to 556 kB (154 to 165 kB gzip), mainly from TanStack Query.
+
+### Limitations
+
+- Real Cloudinary and Unsplash delivery was not tested: image requests were answered locally and uploads used a stand-in. Verify `f_auto`, CDN headers and de-duplication on the deployed account.
+- Each distinct rendition counts toward Cloudinary's transformation quota.
+- If the Cloudinary account enforces strict transformations, sized URLs will fail and fall back to originals.
+- Static-host headers above are recommendations and have not been applied or tested.
 
 ## Security and Configuration Notes
 
@@ -356,6 +437,7 @@ The browser script `qa/browser_qa.py` needs Python with Playwright, a local Mong
 ## Future Improvements
 
 - Server-side pagination for the public product catalogue.
+- A shared server cache such as Redis, if scale requires it.
 - Rate limiting, security headers and restricted CORS.
 - Splitting the frontend bundle by route.
 - TypeScript linting and automated frontend tests.

@@ -106,7 +106,7 @@ export default function ProductDetailsPage() {
     <PageShell crumbs={crumbs}>
       <article className="details">
         <div className="details__media">
-          <ProductImage src={image} alt={name} />
+          <ProductImage src={image} alt={name} variant="detail" priority="high" />
         </div>
 
         <div className="details__info">

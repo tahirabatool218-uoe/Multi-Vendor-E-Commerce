@@ -21,6 +21,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Placeholder shown until the photo arrives. */
+  background: var(--color-surface-muted);
 }
 .product-image--fallback {
   display: grid;

@@ -230,7 +230,7 @@ export default function OrderDetailsPage() {
                   {group.items.map((item) => (
                     <li key={item._id ?? `${item.product?._id ?? item.name}`} className="order-line">
                       <div className="order-line__media">
-                        <ProductImage src={item.image || item.product?.image} alt={item.name} />
+                        <ProductImage src={item.image || item.product?.image} alt={item.name} variant="thumb" />
                       </div>
                       <div className="order-line__info">
                         {item.product?._id ? (

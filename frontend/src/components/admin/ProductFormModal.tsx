@@ -1,4 +1,4 @@
-import api from "../../services/api";
+import useCategoryNames from "../../hooks/useCategoryNames";
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 
@@ -243,11 +243,7 @@ export default function ProductFormModal({
 }: ProductFormModalProps) {
   const isEditing = Boolean(product);
 
-  const [categories, setCategories] = useState<string[]>([]);
-  useEffect(() => {
-    api.get<{ categories: { name: string }[] }>("/categories")
-      .then((r) => setCategories(r.data.categories.map((c) => c.name)), () => setCategories([]));
-  }, []);
+  const categories = useCategoryNames();
   const [form, setForm] = useState<ProductFormState>(() =>
     toFormState(product),
   );
@@ -536,6 +532,8 @@ export default function ProductFormModal({
                 <div className="admin-image-field__preview">
                   <ProductImage
                     src={previewUrl}
+                    variant="thumb"
+                    priority="eager"
                     alt={form.name || "Product image"}
                   />
                 </div>

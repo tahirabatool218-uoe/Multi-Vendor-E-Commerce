@@ -127,7 +127,7 @@ export default function SellerPage() {
                 <thead><tr>{["Product", "Category", "Price", "Stock", "Status", "Discount % and actions"].map((h) => <th key={h}>{h}</th>)}</tr></thead>
                 <tbody>{products.filter((p) => match(p.name)).map((p) => (
                 <tr key={p._id}>
-                  <td data-label="Product"><div className="sc-product"><ProductImage src={p.image ?? ""} alt={p.name} /><span>{p.name}</span></div></td>
+                  <td data-label="Product"><div className="sc-product"><ProductImage src={p.image ?? ""} alt={p.name} variant="thumb" /><span>{p.name}</span></div></td>
                   <td data-label="Category">{p.category}</td>
                   <td data-label="Price">{formatPrice(p.price)}{p.discount ? <p className="sc-muted">{p.discount}% off</p> : null}</td>
                   <td data-label="Stock">{p.stock}</td>

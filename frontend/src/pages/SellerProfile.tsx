@@ -4,6 +4,7 @@ import Button from "../components/ui/Button";
 import Skeleton from "../components/ui/Skeleton";
 import { useToast } from "../context/ToastContext";
 import { uploadProductImage } from "../services/uploadService";
+import { responsiveImage } from "../utils/images";
 import { getApiErrorMessage } from "../utils/errors";
 
 const EMPTY = { storeName: "", storeDescription: "", storePhone: "", storeLogo: "" };
@@ -36,7 +37,7 @@ export default function SellerProfile() {
       <label>Store name<input className="input" required minLength={2} maxLength={60} value={form.storeName} onChange={(e) => setForm({ ...form, storeName: e.target.value })} /></label>
       <label>Description<textarea className="input" maxLength={500} value={form.storeDescription} onChange={(e) => setForm({ ...form, storeDescription: e.target.value })} /></label>
       <label>Contact phone (shown to customers)<input className="input" maxLength={20} value={form.storePhone} onChange={(e) => setForm({ ...form, storePhone: e.target.value })} /></label>
-      {form.storeLogo && <img src={form.storeLogo} alt="Store logo" className="sc-logo" />}
+      {form.storeLogo && <img src={responsiveImage(form.storeLogo, "thumb").src} alt="Store logo" className="sc-logo" width={72} height={72} decoding="async" />}
       <label>Logo<input type="file" style={{ maxWidth: "100%" }} accept="image/*" onChange={(e) => upload(e.target.files?.[0])} /></label>
       <Button type="submit" size="sm" disabled={busy}>Save store</Button>
     </form>

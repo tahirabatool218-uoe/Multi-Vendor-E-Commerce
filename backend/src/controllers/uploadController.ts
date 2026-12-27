@@ -1,5 +1,6 @@
 import type { UploadApiResponse } from "cloudinary";
 import { Readable } from "stream";
+import { createHash } from "crypto";
 import getCloudinary from "../config/cloudinary";
 import type { ApiHandler } from "../types/api";
 import { getErrorMessage } from "../utils/errors";
@@ -13,7 +14,11 @@ const uploadToCloudinary = (buffer: Buffer): Promise<UploadApiResponse> => {
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder: "ecommerce-products",
-        resource_type: "image"
+        resource_type: "image",
+        // Named after the file's content: the same file is stored once, and a
+        // different file always gets a new URL, so cached URLs never go stale.
+        public_id: createHash("sha256").update(buffer).digest("hex").slice(0, 32),
+        overwrite: false
       },
       (error, result) => {
         if (error) return reject(error);

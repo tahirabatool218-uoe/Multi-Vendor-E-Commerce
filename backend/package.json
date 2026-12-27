@@ -7,7 +7,7 @@
     "dev": "nodemon --watch src --watch server.ts --ext ts --exec tsx server.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:api": "node --test --test-concurrency=1 tests/phase3.test.mjs tests/seller.test.mjs tests/regression.test.mjs tests/payment.test.mjs tests/webhook-unit.test.mjs tests/review.test.mjs tests/refund.test.mjs tests/finance.test.mjs tests/integration.test.mjs"
+    "test:api": "node --test --test-concurrency=1 tests/phase3.test.mjs tests/seller.test.mjs tests/regression.test.mjs tests/payment.test.mjs tests/webhook-unit.test.mjs tests/review.test.mjs tests/refund.test.mjs tests/finance.test.mjs tests/integration.test.mjs tests/cache.test.mjs"
   },
   "keywords": [],
   "author": "",

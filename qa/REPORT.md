@@ -20,3 +20,10 @@ Environment: headless Chromium, production builds, local MongoDB replica set, `b
 - A multi-seller order, analytics figures with delivered sales, and security, rollback and stock rules were checked by API tests, not in the browser.
 - Publish/unpublish button, Shipped/Delivered buttons and dialogs on mobile were not clicked.
 - Visual review covered mobile dark and selected desktop light screenshots, not every size/theme pair. No Safari, Firefox or real device.
+
+## Update, 27 Dec 2026
+`browser_qa.py` was updated for the current UI: Seller Centre links, seller status badges, the "20% off" text, and waiting for the seller list to reload after a status change. It now exits with an error if a step fails.
+
+Result: 10/10 steps passed, no horizontal overflow reported. The one logged server error is the expected upload failure without Cloudinary keys.
+
+Seen while updating: on the admin Sellers page, changing the status filter while a status change is still saving can leave the older filtered list on screen. This was not changed.

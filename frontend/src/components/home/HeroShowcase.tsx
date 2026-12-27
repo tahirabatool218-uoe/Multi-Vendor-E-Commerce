@@ -34,7 +34,7 @@ export default function HeroShowcase({ products, status }: HeroShowcaseProps) {
 
         return (
           <Link key={product._id} to={`/products/${product._id}`} className={tileClass}>
-            <ProductImage src={product.image} alt={product.name} />
+            <ProductImage src={product.image} alt={product.name} variant="hero" priority={index === 0 ? "high" : "eager"} />
             <span className="showcase__caption">
               <span className="showcase__name">{product.name}</span>
               <span className="showcase__price">{formatPrice(product.price)}</span>

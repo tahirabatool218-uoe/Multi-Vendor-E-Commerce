@@ -1,3 +1,4 @@
+import { responsiveImage } from "../utils/images";
 import "../styles/refunds.css";
 import Facts, { DetailCard } from "../components/ui/Facts";
 
@@ -18,7 +19,7 @@ export const Products = ({ r }: { r: Refund }) => (
     const image = r.order?.items.find((x) => x.product === i.product)?.image;
     return (
       <div className="rf-item" key={i.product}>
-        {image && <img src={image} alt="" />}
+        {image && <img src={responsiveImage(image, "thumb").src} alt="" width={64} height={64} loading="lazy" decoding="async" />}
         <span>{i.name}<br />{i.quantity} × {money(i.price)}</span>
       </div>
     );

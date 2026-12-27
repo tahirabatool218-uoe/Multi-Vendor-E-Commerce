@@ -23,7 +23,7 @@ export default function ProductDetailsDrawer({ product, onClose }: { product: Pr
   return (
     <Dialog open onClose={onClose} title={product.name} variant="drawer">
       <div className="dt">
-        <ProductImage src={product.image} alt={product.name} />
+        <ProductImage src={product.image} alt={product.name} variant="card" priority="eager" />
         <DetailCard title="Details">
           <p>{product.description}</p>
           <Facts rows={[["Category", product.category], ["Price", formatPrice(product.price)], ["Stock", product.stock], ["Status", product.published === false ? "Unpublished" : "Published"]]} />

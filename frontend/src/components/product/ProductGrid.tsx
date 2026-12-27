@@ -3,6 +3,8 @@ import ProductCard from "./ProductCard";
 
 interface ProductGridProps {
   products: Product[];
+  /** How many leading cards are visible without scrolling. */
+  eagerCount?: number;
 }
 
 export function ProductCardSkeleton() {
@@ -31,12 +33,12 @@ export function ProductGridSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
-export default function ProductGrid({ products }: ProductGridProps) {
+export default function ProductGrid({ products, eagerCount = 0 }: ProductGridProps) {
   return (
     <ul className="product-grid">
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product._id ?? product.name}>
-          <ProductCard product={product} />
+          <ProductCard product={product} eager={index < eagerCount} />
         </li>
       ))}
     </ul>

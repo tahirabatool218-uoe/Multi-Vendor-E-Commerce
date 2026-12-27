@@ -12,14 +12,14 @@ import QuickAddButton from "./QuickAddButton";
  * stretched hit area); the quick-add button sits above it. Rating and vendor
  * lines render only when the API provides them.
  */
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   const availability = getAvailability(product.stock);
   const hasRating = typeof product.rating === "number" && product.rating > 0;
 
   return (
     <article className="product-card">
       <div className="product-card__media">
-        <ProductImage src={product.image} alt="" />
+        <ProductImage src={product.image} alt="" priority={eager ? "eager" : "lazy"} />
         {availability.key !== "in" && (
           <Badge
             tone={availability.key === "out" ? "danger" : "warning"}

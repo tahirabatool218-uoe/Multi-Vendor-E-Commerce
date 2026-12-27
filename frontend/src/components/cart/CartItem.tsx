@@ -34,7 +34,7 @@ export default function CartItem({ item, disabled, onQuantityChange, onRemove }:
   return (
     <li className={`cart-item${issue ? " cart-item--issue" : ""}`}>
       <div className="cart-item__media">
-        <ProductImage src={product.image} alt={product.name} />
+        <ProductImage src={product.image} alt={product.name} variant="thumb" />
       </div>
 
       <div className="cart-item__info">

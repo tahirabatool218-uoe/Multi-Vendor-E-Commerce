@@ -8,12 +8,13 @@ import {
 } from "../controllers/productController";
 import protect from "../middleware/authMiddleware";
 import { adminOrSeller } from "../middleware/sellerMiddleware";
+import { publicRevalidate } from "../middleware/httpCache";
 
 const router = Router();
 
 // Public routes
-router.get("/", getProducts);
-router.get("/:id", getProductById);
+router.get("/", publicRevalidate, getProducts);
+router.get("/:id", publicRevalidate, getProductById);
 
 // Admins, or approved sellers on their own products
 router.post("/", protect, adminOrSeller, createProduct);

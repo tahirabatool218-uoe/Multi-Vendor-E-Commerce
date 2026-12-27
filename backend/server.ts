@@ -18,6 +18,7 @@ import refundRoutes from "./src/routes/refundRoute";
 import financeRoutes from "./src/routes/financeRoute";
 import { safepayWebhook } from "./src/controllers/paymentController";
 import { checkSafepayEnv } from "./src/services/safepay";
+import { noStore } from "./src/middleware/httpCache";
 
 dotenv.config();
 
@@ -45,6 +46,8 @@ if (safepayEnv.errors.length > 0) {
 const app = express();
 
 app.use(cors());
+// Public catalog routes override this; see src/middleware/httpCache.ts.
+app.use("/api", noStore);
 // Signature verification needs the exact bytes, so this comes before express.json().
 app.post("/api/payments/safepay/webhook", express.raw({ type: "*/*", limit: "100kb" }), safepayWebhook);
 app.use(express.json());

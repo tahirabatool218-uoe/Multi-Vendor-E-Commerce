@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import { isValidObjectId } from "mongoose";
 import protect from "../middleware/authMiddleware";
 import admin from "../middleware/adminMiddleware";
+import { publicRevalidate } from "../middleware/httpCache";
 import Category, { keyOf, syncCategories } from "../models/Category";
 import Product from "../models/Product";
 
@@ -11,7 +12,7 @@ const read = (value: unknown) => (typeof value === "string" ? value.trim().repla
 const load = (id: unknown) => (isValidObjectId(id) ? Category.findById(String(id)) : null);
 const valid = (name: string) => name.length >= 1 && name.length <= 60;
 
-router.get("/", async (_req: Request, res: Response) => {
+router.get("/", publicRevalidate, async (_req: Request, res: Response) => {
   await syncCategories();
   res.json({ categories: await Category.find().sort({ name: 1 }).select("name") });
 });

@@ -1,5 +1,6 @@
 import type { ApiResponse, Product, ProductMutationInput } from "../types";
 import api from "./api";
+import publicApi from "./publicApi";
 
 export type ProductRequestOptions = { signal?: AbortSignal };
 
@@ -11,13 +12,13 @@ const withSeller = (product: Product): Product =>
 
 // GET /products -> { count, products: [...] }
 export async function fetchProducts({ signal }: ProductRequestOptions = {}): Promise<Product[]> {
-  const { data } = await api.get<ApiResponse<{ count: number; products: Product[] }>>("/products", { signal });
+  const { data } = await publicApi.get<ApiResponse<{ count: number; products: Product[] }>>("/products", { signal });
   return Array.isArray(data?.products) ? data.products.map(withSeller) : [];
 }
 
 // GET /products/:id -> { product: {...} }
 export async function fetchProductById(id: string, { signal }: ProductRequestOptions = {}): Promise<Product | null> {
-  const { data } = await api.get<ApiResponse<{ product: Product }>>(`/products/${encodeURIComponent(id)}`, { signal });
+  const { data } = await publicApi.get<ApiResponse<{ product: Product }>>(`/products/${encodeURIComponent(id)}`, { signal });
   return data?.product ? withSeller(data.product) : null;
 }
 
@@ -36,4 +37,10 @@ export async function updateProduct(id: string, payload: ProductMutationInput): 
 // DELETE /products/:id (Admin) -> { message }
 export async function deleteProduct(id: string): Promise<void> {
   await api.delete(`/products/${encodeURIComponent(id)}`);
+}
+
+// GET /categories -> { categories: [{ _id, name }] }
+export async function fetchCategories({ signal }: ProductRequestOptions = {}): Promise<{ _id: string; name: string }[]> {
+  const { data } = await publicApi.get<{ categories: { _id: string; name: string }[] }>("/categories", { signal });
+  return data.categories;
 }

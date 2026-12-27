@@ -114,7 +114,7 @@ export default function ProductsPage() {
     const to = from + paged.items.length - 1;
     results = (
       <>
-        <ProductGrid products={paged.items} />
+        <ProductGrid products={paged.items} eagerCount={4} />
         <div className="catalog__pager">
           <p className="catalog__range num">
             Showing {from}–{to} of {matches.length}
