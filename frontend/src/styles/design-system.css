@@ -1,0 +1,94 @@
+/* ==========================================================================
+   Styles for the /design-system preview page only. Safe to delete together
+   with pages/DesignSystemPage.tsx once the design system is signed off.
+   ========================================================================== */
+.ds {
+  padding-block: var(--space-7) var(--space-8);
+}
+.ds__section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+}
+.ds__section-head p {
+  max-width: 62ch;
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+}
+.ds__section-head h2 {
+  font-size: var(--text-xl);
+}
+.ds__panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.ds__panel--stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.ds__panel--deep {
+  /* Same surface as the home-page call to action, so buttons are judged in context. */
+  background: var(--color-primary);
+  border-color: transparent;
+}
+/* Grid children default to min-width:auto and would stretch the page with a wide table. */
+.ds__panel--stack > * {
+  min-width: 0;
+}
+.ds__grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+.ds__swatches {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  width: 100%;
+}
+.ds__swatches--ramp {
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+}
+@media (min-width: 1000px) {
+  .ds__swatches--ramp {
+    grid-template-columns: repeat(11, minmax(0, 1fr));
+  }
+}
+.ds__swatch {
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+}
+.ds__swatch-color {
+  height: 3.25rem;
+}
+.ds__swatch-meta {
+  padding: 0.5rem 0.6rem;
+}
+.ds__swatch-meta strong {
+  display: block;
+  color: var(--color-ink);
+}
+.ds__swatch-meta span {
+  color: var(--color-text-muted);
+}
+.ds__field {
+  min-width: min(100%, 16rem);
+  flex: 1;
+}
+.ds__type > * + * {
+  margin-top: var(--space-3);
+}
+.ds__wide {
+  width: 100%;
+}

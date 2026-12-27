@@ -1,0 +1,58 @@
+.rf-form,.rf-card,.rf-note{border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface);padding:1.25rem;margin-bottom:1rem}
+.rf-form label{display:grid;gap:.35rem;margin-bottom:1rem;font-weight:600}
+.rf-form .input,.rf-dialog .input{width:100%}
+.rf-link{border:0;background:none;padding:0;font:inherit;text-align:left;color:var(--color-primary);text-decoration:underline;cursor:pointer}
+.admin-table td small{display:block;color:var(--color-text-muted)}
+.admin-table td:is([data-label="On hold"],[data-label="Requested"],[data-label="Approved"],[data-label="Paid"]){white-space:nowrap}
+.rf-error{color:var(--color-danger)}
+.rf-layout{display:grid;gap:1.5rem;align-items:start}
+@media (min-width:75rem){.rf-layout{grid-template-columns:minmax(0,1fr) 21rem}.rf-layout>.rf-form{grid-column:2;grid-row:1;position:sticky;top:6rem}.rf-layout>.rf-main{grid-column:1;grid-row:1}}
+.rf-form h2,.rf-main h2{font-size:var(--text-lg);margin:0 0 1rem}
+.rf-stats{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin-bottom:1.5rem}
+.rf-list{display:grid;gap:.75rem;margin-bottom:1rem}
+.rf-card{display:grid;margin:0;padding:0;overflow-wrap:anywhere}
+.rf-card>*{padding:.875rem 1.25rem}
+.rf-card>header,.rf-card>.rf-item+footer{border-bottom:0}
+.rf-card>header{border-bottom:1px solid var(--color-border)}
+.rf-card>footer{border-top:1px solid var(--color-border)}
+.rf-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.rf-row small{display:block;color:var(--color-text-muted)}
+.rf-item{display:flex;gap:.875rem;align-items:center}
+.rf-item img{width:4rem;height:4rem;object-fit:cover;border-radius:var(--radius-md);border:1px solid var(--color-border)}
+.rf-status{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .7rem;border-radius:var(--radius-pill);font-size:.8rem;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.rf-status::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:currentColor}
+.rs-Requested{--c:var(--color-text-muted)}.rs-Under{--c:var(--color-info)}.rs-Approved{--c:var(--color-primary)}.rs-Processing{--c:var(--color-warning)}.rs-Rejected,.rs-Failed{--c:var(--color-danger)}.rs-Refunded,.rs-Paid{--c:var(--color-success)}
+.rf-line{list-style:none;padding:0;margin:0}
+.rf-line li{border-left:3px solid var(--c);padding:0 0 1rem 1rem}
+.rf-dialog{overflow-wrap:anywhere}
+.rf-bell{position:relative}
+.rf-pop{position:absolute;right:0;top:calc(100% + .5rem);z-index:40;width:22rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:0 16px 40px rgb(0 0 0/.16);overflow:hidden;text-align:left}
+.rf-pop__head,.rf-pop__all,.rf-pop__empty{display:flex;justify-content:space-between;gap:.5rem;padding:.875rem 1rem;margin:0}
+.rf-pop__head{border-bottom:1px solid var(--color-border)}
+.rf-pop__head button{border:0;background:none;color:var(--color-primary);font:inherit;font-size:.85rem;cursor:pointer}
+.rf-pop ul{list-style:none;margin:0;padding:0;max-height:min(22rem,60vh);overflow-y:auto}
+.rf-pop li a{display:flex;gap:.75rem;padding:.75rem 1rem;color:var(--color-text);text-decoration:none;border-bottom:1px solid var(--color-border)}
+.rf-pop li a:hover,.rf-pop__all:hover{background:var(--color-surface-muted)}
+.rf-pop li a.is-unread{background:var(--color-primary-soft)}
+.rf-pop__icon{display:grid;place-items:center;flex:none;width:2.25rem;height:2.25rem;border-radius:var(--radius-md);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.rf-pop strong,.rf-pop small{display:block}
+.rf-pop strong{font-size:.9rem}.rf-pop small{color:var(--color-text-muted)}
+.rf-pop__all{justify-content:center;font-weight:600;color:var(--color-primary)}
+@media (max-width:40rem){.rf-pop{position:fixed;top:4.5rem;left:.75rem;right:.75rem;width:auto}}
+
+/* Finance and refund pages: section spacing, filter rows, readable widths */
+.rf-stats+.rf-form,.rf-list+.admin-pager{margin-top:0}
+.rf-stats~h2,.admin-table-wrap~h2,.rf-list~h2{font-size:var(--text-lg);margin:2rem 0 .75rem}
+.rf-stats~.admin-header__actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem;margin-bottom:1rem}
+.rf-stats~.admin-header__actions>.input,.rf-stats~.admin-header__actions>label{flex:0 1 16rem;min-width:0}
+.rf-stats~.admin-header__actions label .input{display:block;width:100%}
+.rf-list .admin-header__actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.rf-list>.rf-form{margin:0;display:grid;gap:.75rem;justify-items:start;overflow-wrap:anywhere}
+.rf-list>.rf-form>.rf-row{justify-self:stretch}
+.admin-table .input{min-width:7rem}
+.admin-table td{overflow-wrap:break-word}
+.rf-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr))}
+.rf-stats>*{min-width:0}
+.rf-stats [class*="value"]{font-size:1.25rem;overflow-wrap:anywhere}
+.admin-main,.admin-main .container,.customer-shell>*,.customer-shell .container{min-width:0}
+@media (min-width:48rem){.admin-table td[data-label]:is([data-label="Gross"],[data-label="Refunded"],[data-label="Commission"],[data-label="Net"],[data-label="Seller net"],[data-label="Amount"],[data-label="Available"],[data-label="Date"]){white-space:nowrap}}

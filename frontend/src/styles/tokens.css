@@ -1,0 +1,217 @@
+/* ==========================================================================
+   Design tokens — the single source of truth for the visual language.
+
+   Emerald & white marketplace theme. Component CSS only ever reads the
+   semantic `--color-*` tokens below; the raw `--emerald-*` ramp exists so the
+   semantic tokens (and dark mode) can be re-pointed in one place.
+
+   Contrast notes (WCAG AA):
+   - #047857 (emerald-700) carries white text at 5.5:1, so it is the primary
+     action colour. emerald-600 (#059669) is only 3.8:1 and is reserved for
+     large/decorative use.
+   ========================================================================== */
+:root {
+  /* Native controls (radio, checkbox, select popup, scrollbars) follow the theme. */
+  color-scheme: light;
+
+  /* Raw emerald ramp */
+  --emerald-50: #ecfdf5;
+  --emerald-100: #d1fae5;
+  --emerald-200: #a7f3d0;
+  --emerald-300: #6ee7b7;
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
+  --emerald-800: #065f46;
+  --emerald-900: #064e3b;
+  --emerald-950: #022c22;
+
+  /* Brand */
+  --color-primary: var(--emerald-700);
+  --color-primary-hover: var(--emerald-800);
+  --color-primary-soft: var(--emerald-50);
+  --color-primary-border: var(--emerald-200);
+  --color-primary-strong: var(--emerald-900); /* deep surfaces: sidebar, hero */
+  --color-primary-bright: var(--emerald-500); /* decorative only, never text */
+  --color-on-primary: #ffffff;
+
+  /* Accent — amber, used sparingly: ratings, sale and low-stock cues */
+  --color-accent: #f59e0b;
+  --color-accent-soft: #fef3c7;
+  --color-accent-ink: #92400e;
+  --color-star: #f5a524;
+
+  /* Surfaces */
+  --color-bg: #f7faf8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef4f1;
+
+  /* Text */
+  --color-ink: #0c2019;
+  --color-text: #2b3d35;
+  --color-text-muted: #5a6d64;
+
+  /* Borders */
+  --color-border: #e0e9e4;
+  --color-border-strong: #c5d3cc;
+
+  /* Status */
+  --color-success: #047857;
+  --color-success-soft: #e3f7ee;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-info: #0369a1;
+  --color-info-soft: #e0f2fe;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+
+  /* Typography */
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans Variable", "Segoe UI", system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --text-3xl: clamp(2rem, 1.5rem + 2.2vw, 3.125rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Shape: controls < media < cards < panels */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation — shadows are tinted with deep emerald, not neutral grey */
+  --shadow-sm: 0 1px 2px rgba(2, 44, 34, 0.06);
+  --shadow-md: 0 8px 24px -8px rgba(2, 44, 34, 0.16);
+  --shadow-lg: 0 20px 44px -16px rgba(2, 44, 34, 0.28);
+
+  /* Layout */
+  --container-max: 1180px;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  /* Two-row sticky header: main bar + category strip (desktop). */
+  --header-height: 7rem;
+
+  /* Dashboard shell (seller + admin) */
+  --sidebar-width: 16rem;
+  --topbar-height: 4rem;
+
+  /* Layering */
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-modal: 60;
+  --z-toast: 80;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration: 200ms;
+
+  --focus-ring: 0 0 0 3px rgba(4, 120, 87, 0.35);
+
+  /* Semantic extras — small, named surfaces used by a handful of components
+     so they can be re-tinted per theme instead of hard-coded per file. */
+  --color-danger-border: #efc4c0;
+  --color-danger-icon-bg: #fadcd9;
+  --color-skeleton-shine: #f7faf8;
+  --color-overlay-strong: rgba(255, 255, 255, 0.95);
+  --color-overlay-soft: rgba(255, 255, 255, 0.65);
+  --color-overlay-border: rgba(4, 120, 87, 0.3);
+  --color-backdrop: rgba(2, 30, 23, 0.5);
+
+  /* Text on the deep emerald hero surface — light in both themes. */
+  --color-on-strong: #ffffff;
+  --color-on-strong-muted: rgba(255, 255, 255, 0.78);
+
+  /* Theme transition: only color-related properties, so layout/animations
+     elsewhere are never affected by the toggle. */
+  --theme-transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* ==========================================================================
+   Dark mode — same token names, deep emerald-tinted slate.
+   Toggled by setting data-theme="dark" on <html> (see ThemeContext). Every
+   component already reads colors through these variables, so no other CSS
+   file needs a dark-mode branch.
+
+   On dark surfaces the primary becomes a bright emerald, so text placed on it
+   flips to near-black (--color-on-primary) to keep AA contrast.
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand */
+  --color-primary: var(--emerald-500);
+  --color-primary-hover: var(--emerald-400);
+  --color-primary-soft: #0f2a21;
+  --color-primary-border: #1c4d3b;
+  --color-primary-strong: #03231a;
+  --color-primary-bright: var(--emerald-400);
+  --color-on-primary: var(--emerald-950);
+
+  --color-accent: #fbbf24;
+  --color-accent-soft: #3a2f14;
+  --color-accent-ink: #fcd98a;
+  --color-star: #fbbf24;
+
+  /* Surfaces — emerald-tinted slate, never pure black */
+  --color-bg: #0b1511;
+  --color-surface: #11201a;
+  --color-surface-muted: #182a23;
+
+  /* Text */
+  --color-ink: #ecf5f1;
+  --color-text: #d3e0da;
+  --color-text-muted: #96ada2;
+
+  /* Borders */
+  --color-border: #243a31;
+  --color-border-strong: #3a5448;
+
+  /* Status */
+  --color-success: #34d399;
+  --color-success-soft: #123325;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3a2f14;
+  --color-info: #7dd3fc;
+  --color-info-soft: #10283a;
+  --color-danger: #ff8a7a;
+  --color-danger-soft: #3a1f1c;
+  --color-danger-border: #5a2b26;
+  --color-danger-icon-bg: #4a231f;
+
+  /* Elevation — dark shadows read better as pure black at low opacity */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 20px 44px -16px rgba(0, 0, 0, 0.7);
+
+  --focus-ring: 0 0 0 3px rgba(52, 211, 153, 0.45);
+
+  --color-skeleton-shine: #213a30;
+  --color-overlay-strong: rgba(8, 18, 14, 0.92);
+  --color-overlay-soft: rgba(255, 255, 255, 0.06);
+  --color-overlay-border: rgba(150, 173, 162, 0.35);
+  --color-backdrop: rgba(0, 0, 0, 0.62);
+}
+
+/* Mobile header: bar + full-width search row, no category strip. */
+@media (max-width: 47.99rem) {
+  :root {
+    --header-height: 7rem;
+  }
+}

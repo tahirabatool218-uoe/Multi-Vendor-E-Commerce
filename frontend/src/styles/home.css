@@ -1,0 +1,270 @@
+/* ==========================================================================
+   Home page sections
+   ========================================================================== */
+
+.section {
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+.section--tight {
+  padding-bottom: 0;
+}
+.section--band {
+  background: var(--color-surface);
+  border-block: 1px solid var(--color-border);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  background:
+    radial-gradient(48rem 24rem at 88% -8%, rgba(16, 185, 129, 0.32), transparent 62%),
+    var(--color-primary-strong);
+  color: var(--color-on-strong);
+}
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+.hero__title {
+  max-width: 16ch;
+  color: var(--color-on-strong);
+  font-size: var(--text-3xl);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.hero__description {
+  max-width: 34rem;
+  margin-top: var(--space-4);
+  color: var(--color-on-strong-muted);
+  font-size: var(--text-lg);
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.hero__note {
+  margin-top: var(--space-4);
+  color: var(--color-on-strong-muted);
+  font-size: var(--text-sm);
+}
+
+/* Buttons on the deep hero keep fixed light/outline looks in both themes. */
+.hero .btn--light {
+  background: #ffffff;
+  color: var(--emerald-800);
+}
+.hero .btn--light:hover {
+  background: var(--emerald-50);
+  color: var(--emerald-900);
+}
+.hero .hero__outline {
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+.hero .hero__outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+.hero__quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
+}
+.hero__quick-label {
+  color: var(--color-on-strong-muted);
+}
+.hero__quick-link {
+  padding: 0.3rem 0.85rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-pill);
+  color: #ffffff;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+.hero__quick-link:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.hero__quick-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Hero showcase: one tall tile beside two stacked tiles */
+.showcase {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--space-3);
+  height: clamp(20rem, 38vw, 28rem);
+  padding: var(--space-3);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-xl);
+}
+.showcase__tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+/* Only real product tiles animate, so the hero reveals once when data arrives */
+a.showcase__tile {
+  animation: tile-in 0.5s ease both;
+}
+.showcase__tile--1 {
+  grid-row: 1 / span 2;
+}
+a.showcase__tile--2 {
+  animation-delay: 0.08s;
+}
+a.showcase__tile--3 {
+  animation-delay: 0.16s;
+}
+.showcase__tile .product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.showcase__tile:focus-visible {
+  outline-offset: 3px;
+}
+.showcase__tile--placeholder {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+}
+.showcase__caption {
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-overlay-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  box-shadow: var(--shadow-sm);
+}
+.showcase__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.showcase__price {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .hero__actions {
+    flex-direction: column;
+  }
+  .hero__actions .btn {
+    width: 100%;
+  }
+  /* Small tiles can't fit name and price on one line */
+  .showcase__caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: var(--space-1) var(--space-2);
+  }
+  .showcase__name {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 55rem) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+  }
+  .hero__title {
+    max-width: 18ch;
+  }
+  .showcase {
+    height: clamp(17rem, 60vw, 24rem);
+  }
+}
+
+/* ---------- Categories ---------- */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+}
+.category-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  height: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  transition: border-color 0.15s ease;
+}
+.category-card:hover {
+  border-color: var(--color-primary);
+}
+.category-card__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.category-card__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.category-card__name {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-card__count {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.category-card__chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+.category-card--skeleton {
+  height: 4.5rem;
+  border: 0;
+}

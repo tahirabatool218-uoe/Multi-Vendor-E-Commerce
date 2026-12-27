@@ -1,0 +1,18 @@
+/* Detail popups and drawers. */
+.dt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.875rem; overflow-wrap: anywhere; }
+.dt p, .dt h3, .dt-facts, .dt-facts dd { margin: 0; }
+.dt-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.625rem; padding: 0.875rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.dt-card h3 { font-size: 0.95rem; }
+.dt-facts > div { display: grid; grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr); gap: 0.75rem; padding: 0.45rem 0; border-top: 1px solid var(--color-border); font-size: 0.9rem; }
+.dt-facts > div:first-child { border-top: 0; }
+.dt-facts dt { color: var(--color-text-muted); }
+.dt-facts dd { font-weight: 500; text-align: right; }
+.dt-rows { list-style: none; margin: 0; padding: 0; }
+.dt-rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-top: 1px solid var(--color-border); font-size: 0.9rem; }
+.dt-rows li:first-child { border-top: 0; }
+.dt .rf-item { display: flex; align-items: center; gap: 0.75rem; padding: 0; }
+.dt .rf-item img { width: 3rem; height: 3rem; object-fit: cover; border-radius: var(--radius-md); }
+.dt label { display: grid; gap: 0.35rem; font-size: 0.875rem; font-weight: 500; }
+.dt .input { width: 100%; min-height: 2.75rem; }
+.dt > .rf-status, .dt-card > .rf-status { justify-self: start; }
+.dt > img { width: 100%; max-height: 16rem; object-fit: contain; border-radius: var(--radius-lg); background: var(--color-surface-muted); }

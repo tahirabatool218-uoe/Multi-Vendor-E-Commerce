@@ -1,0 +1,65 @@
+/* Seller Centre only. Everything is scoped to .sc and uses the existing tokens. */
+.sc .container { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.sc h2 { font-size: 1.125rem; margin: 0; }
+.sc p { margin: 0; }
+.sc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.sc-head .page__title { margin: 0; }
+.sc-muted { color: var(--color-text-muted, #5b6b63); font-size: 0.875rem; }
+.sc-nav { display: flex; gap: 0.25rem; overflow-x: auto; border-bottom: 1px solid var(--color-border); }
+.sc-nav a { white-space: nowrap; padding: 0.7rem 0.9rem; border-bottom: 3px solid transparent; font-weight: 500; text-decoration: none; color: inherit; }
+.sc-nav a:hover { background: var(--color-primary-soft); }
+.sc-nav a[aria-current] { border-bottom-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }
+.sc .admin-header__actions { display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-start; gap: 0.75rem; }
+.sc .admin-header__actions > .input, .sc .admin-header__actions label .input { width: auto; max-width: 100%; }
+.sc label { display: grid; gap: 0.35rem; font-size: 0.875rem; font-weight: 500; }
+.sc .input { min-width: 0; font-weight: 400; }
+.sc-stats { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+.sc-stats .stat-card { height: 100%; }
+.sc-stats .stat-card__value { overflow-wrap: anywhere; }
+.sc-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-content: start; margin: 0; }
+.sc-cols { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.sc-list { list-style: none; margin: 0; padding: 0; }
+.sc-list li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0; border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.sc-empty { text-align: center; padding: 1.5rem; color: var(--color-text-muted, #5b6b63); }
+.sc-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.sc-bars li { display: grid; grid-template-columns: 6rem minmax(2rem, 1fr) auto; gap: 0.75rem; align-items: center; font-size: 0.875rem; }
+.sc-bar { height: 0.6rem; border-radius: 1rem; background: var(--color-surface-muted); overflow: hidden; }
+.sc-bar i { display: block; height: 100%; background: var(--color-primary); }
+.sc td { overflow-wrap: break-word; }
+.sc .sc-product { display: flex; align-items: center; gap: 0.75rem; min-width: 11rem; }
+.sc .sc-product img, .sc .sc-product > :first-child:not(span) { width: 3rem; height: 3rem; flex: none; object-fit: cover; border-radius: var(--radius-md); overflow: hidden; }
+.sc .sc-discount { width: 5rem; }
+.sc .rf-form { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-content: start; }
+.sc .rf-form .btn, .sc .sc-panel > .btn { justify-self: start; }
+.sc .rf-list { display: grid; gap: 0.75rem; }
+.sc .reviews { display: grid; gap: 0.75rem; }
+.sc .review { display: grid; gap: 0.4rem; padding: 1rem 1.25rem; overflow-wrap: anywhere; }
+.sc .sc-logo { width: 4.5rem; height: 4.5rem; object-fit: cover; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+@media (max-width: 40rem) {
+  .sc .admin-header__actions > *, .sc .admin-header__actions .input { width: 100%; }
+  .sc-bars li { grid-template-columns: 1fr auto; }
+  .sc-bar { grid-column: 1 / -1; order: 3; }
+}
+
+.sc .sc-inline { display: inline-flex; align-items: center; gap: 0.5rem; vertical-align: middle; margin-right: 0.5rem; }
+.sc .sc-password { max-width: 28rem; margin-block: 1rem; }
+.sc .sc-password h2 { margin: 0; }
+.sc .sc-password .btn { justify-self: start; }
+.sc .sc-tile { color: inherit; text-decoration: none; }
+@media (max-width: 48rem) {
+  .sc-nav { flex-wrap: wrap; overflow: visible; }
+  .sc-nav a { padding: 0.5rem 0.65rem; }
+  .customer-shell > .side-nav { flex-wrap: wrap; overflow: visible; }
+  .sc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sc-stats .stat-card { padding: 0.75rem; }
+  .sc-stats .stat-card__value { font-size: 1.25rem; }
+  .sc .sc-panel { padding: 0.875rem; }
+  .sc .admin-table td[data-label] { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.75rem; align-items: center; padding-block: 0.4rem; text-align: left; }
+  .sc .admin-table td[data-label]::before { margin: 0; }
+  .sc .admin-table td[data-label] > p { grid-column: 2; }
+}
+@media (max-width: 48rem) { .sc .admin-table td .badge, .sc .admin-table td .rf-status { justify-self: start; } }
+
+/* Admin commission settings: fields sit side by side. */
+.admin-main .sc form.rf-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; }
+.admin-main .sc form.rf-form > :is(h2, p) { grid-column: 1 / -1; }
