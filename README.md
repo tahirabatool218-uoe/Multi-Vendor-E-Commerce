@@ -2,6 +2,10 @@
 
 A full-stack marketplace in which independent sellers manage their own stores and products, customers order from several sellers in a single checkout, and administrators oversee the platform. It is built with React, TypeScript, Node.js, Express and MongoDB.
 
+## Live Demo
+
+[Open the live marketplace](https://multi-vendor-ecommerce-frontend-1edkfyj2t.vercel.app)
+
 ## Objectives
 
 - Let several sellers trade through one shared catalogue, cart and checkout.
@@ -85,11 +89,16 @@ multi-vendor-ecommerce/
 │   │   ├── context/
 │   │   ├── hooks/
 │   │   ├── layouts/
+│   │   ├── lib/          TanStack Query client and catalog keys
 │   │   ├── pages/
 │   │   ├── services/     API client functions
 │   │   ├── styles/
 │   │   └── utils/
-│   └── .env.example
+│   ├── .env.example
+│   ├── tests/            Frontend unit tests
+│   ├── README.md
+│   └── vercel.json       Static asset and HTML cache headers
+├── docs/                 Project documentation
 ├── qa/                   Browser QA script and report
 ├── package.json          Commands for the whole project
 └── README.md
@@ -206,7 +215,18 @@ Every `VITE_` value is visible in the browser, so it must not contain secrets.
 | `npm run build` | Build both applications |
 | `npm start` | Start the built backend |
 
-The production frontend is written to `frontend/dist/` and must be served by a static host that returns `index.html` for unknown paths. It can be previewed with `npm run preview` in `frontend/`.
+The production frontend is written to `frontend/dist/` and must be served by a static host that returns `index.html` for application routes. It can be previewed with `npm run preview` in `frontend/`. For Vercel, set the project Root Directory to `frontend`; the checked-in `frontend/vercel.json` configures static response headers.
+
+## Deployment Configuration
+
+For the frontend Vercel project:
+
+1. Set the project Root Directory to `frontend` so Vercel reads `frontend/package.json` and `frontend/vercel.json`.
+2. Use the Vite build (`npm run build`) and its `dist` output directory.
+3. Set `VITE_API_BASE_URL` to the deployed backend URL ending in `/api`, then redeploy. Vite embeds `VITE_` variables in the browser bundle; do not put secrets in them.
+4. Configure the backend separately with its required `MONGO_URI` and `JWT_SECRET`, plus any optional Cloudinary, Safepay and `CLIENT_URL` settings. The backend must be publicly reachable by the deployed frontend.
+
+The Vercel configuration rewrites frontend application routes to `index.html` for React Router deep links, but excludes `/assets/` so a missing asset is not served as HTML. It does not configure a backend host, production secrets, or the Vercel dashboard's Root Directory. Confirm the final response headers and deep-link behavior on the actual deployment after configuring these settings.
 
 ## API Overview
 
@@ -327,96 +347,96 @@ The tests use ports 5055 to 5059 and 5077 to 5079. Optional settings in `backend
 
 `npm run lint` in `frontend/` currently checks JavaScript files only. TypeScript sources are checked by `npm run typecheck`.
 
-`npm test` in `frontend/` runs the image URL tests (Node 22.18 or newer). `qa/cache_qa.py` checks image and caching behaviour; its setup is described at the top of the file.
+`npm test` in `frontend/` runs the image URL tests (Node 22.18 or newer). `qa/cache_qa.py` checks image and caching behavior; its setup is described at the top of the file.
 
 The browser script `qa/browser_qa.py` needs Python with Playwright, a local MongoDB and both production builds served locally. It deletes the `qa_test` database. Its recorded results are in [qa/REPORT.md](qa/REPORT.md).
 
-## Caching and Image Performance
+## Caching and Performance
 
-### Images
+### Implemented HTTP API caching
 
-`frontend/src/utils/images.ts` builds sized URLs at display time. Stored URLs and original files are not changed.
+Express's default ETag support is enabled. The server adds an ETag to JSON responses; it does not calculate ETags in application code. Public catalogue reads use `publicRevalidate`, which overrides the API-wide `no-store` policy only for successful, unauthenticated responses and adds `Vary: Authorization`.
 
-| Variant | Used for | Widths | Quality |
+| Endpoint | Response policy |
+| --- | --- |
+| `GET /api/products`, `GET /api/products/:id`, `GET /api/categories`, `GET /api/reviews/product/:id` without `Authorization`, success | `Cache-Control: public, no-cache`; `Vary: Authorization`; ETag from Express |
+| Those reads with an `Authorization` header, or any error response | `Cache-Control: no-store` |
+| Other `/api` responses | `Cache-Control: no-store` |
+
+The listed public-read routes set `Vary: Authorization` for both authenticated and unauthenticated requests. Express may also emit ETags on other JSON responses, but their `no-store` policy means clients must not store or reuse them.
+
+`no-cache` permits a browser or intermediary to retain a response, but requires revalidation before reuse. A conditional request can send `If-None-Match: "<etag>"`. If the representation is unchanged, Express replies `304 Not Modified` without the JSON body; if it changed, the server replies `200 OK` with the current body and ETag. The API still runs the handler and reads current data when revalidating; this saves response-body transfer, not database work. There is no freshness `max-age` on API responses, so changes are checked at the next request. Public frontend catalogue reads use a separate Axios client that does not attach the user's token.
+
+### Implemented TanStack Query caching
+
+Only the public product list, product details and category-name list use the shared in-memory `QueryClient`. Query keys are grouped beneath `catalog`: `catalog/products`, `catalog/product/:id` and `catalog/categories`. The cache is not persisted between browser sessions.
+
+| Query data | `staleTime` | `gcTime` | Behavior |
 | --- | --- | --- | --- |
-| `thumb` | cart, order, seller and admin rows, logos | 96, 192, 288 | `q_auto` |
-| `card` | product cards, admin details drawer | 240, 360, 480, 720 | `q_auto` |
-| `hero` | home page showcase | 360, 560, 800, 1080 | `q_auto` |
-| `detail` | product details photo | 480, 800, 1200, 1600 | `q_auto:best` |
+| Product list | 20 seconds (default) | 10 minutes | Shared between consumers; cached data remains visible during refresh |
+| Product details | 0 (explicit) | 10 minutes | Cached data can render immediately, then revalidates on each visit |
+| Category names | 5 minutes (explicit) | 10 minutes | Shared by category filters and product forms |
 
-- Cloudinary public uploads get `f_auto`, the quality above and `c_limit,w_…` (never enlarged).
-- Unsplash sample images get `auto=format`, `w` and `q`.
-- Signed, private, authenticated and other hosts' URLs are used unchanged.
-- If a sized URL fails, the stored URL is tried once, then the placeholder icon is shown.
-- Below-the-fold images are lazy. The product photo and the first hero tile have high priority. The first four catalogue cards and the other hero tiles load eagerly.
-- Images carry `width` and `height`; their containers keep fixed boxes and a muted background while loading.
+Queries refetch on window focus and network reconnect; automatic retries are disabled. TanStack Query deduplicates concurrent observers using the same query key. Query functions pass its `AbortSignal` through Axios, allowing canceled queries to abort the request.
 
-### Uploads, CDN and browser caching
+The shared authenticated API client's response interceptor invalidates catalogue queries after successful or failed non-GET requests to product, category, order, payment, refund, review, admin or seller paths. It removes inactive catalogue entries and cancels then refetches active ones. A failed cart write also invalidates catalogue data because it can indicate stale stock; successful cart writes do not. Mutations made outside this client or by another user are not pushed to the browser; they are seen on the next HTTP revalidation, query refetch, or visit. Cart, order, payment, refund, finance, account and admin records are not stored in TanStack Query.
 
-An upload's Cloudinary `public_id` is a hash of the file content, with `overwrite: false`. The same file is stored once. A different file gets a different URL, so a cached image can never stand in for a new one. Images uploaded earlier keep their versioned URLs. Delivery and its cache headers are handled by Cloudinary's CDN.
+### Implemented image delivery
 
-The frontend build gives files in `dist/assets/` content hashes. This repository has no hosting configuration and Express does not serve the frontend, so set these on whichever static host is used:
+`frontend/src/utils/images.ts` builds responsive delivery URLs for supported public Cloudinary and Unsplash images. Product-image components provide `srcSet` and `sizes`; the browser chooses a candidate based on rendered width and pixel density. The stored image URL and uploaded original are not modified.
 
-| Path | `Cache-Control` |
+| Variant | Typical use | Candidate widths | Quality |
+| --- | --- | --- | --- |
+| `thumb` | Cart, order, seller/admin rows and logos | 96, 192, 288 px | `q_auto` |
+| `card` | Catalogue cards and admin details | 240, 360, 480, 720 px | `q_auto` |
+| `hero` | Home showcase | 360, 560, 800, 1080 px | `q_auto` |
+| `detail` | Product detail photo | 480, 800, 1200, 1600 px | `q_auto:best` |
+
+Cloudinary URLs use `f_auto`, the variant quality, and `c_limit,w_…`; Unsplash URLs use `auto=format`, width and quality query parameters. Signed/private Cloudinary URLs, Unsplash URLs whose existing height parameter implies a crop, and unsupported hosts are left unchanged. A failed transformed image falls back to its stored URL once, then to a placeholder. Images use asynchronous decoding and intrinsic dimensions. Catalogue images are lazy by default, with the first four listing cards eager; showcase tiles are eager and the first has high fetch priority. The product detail image has high priority.
+
+Uploads use a truncated SHA-256 content digest as Cloudinary `public_id` and set `overwrite: false`. Identical file content therefore maps to the same requested asset ID, and the upload does not overwrite an existing asset. The controller does not perform a separate lookup/recovery if Cloudinary rejects a duplicate upload. Actual duplicate-upload behavior and delivery transformations must be checked against the deployed account; automated tests use a local stand-in, not Cloudinary.
+
+### Implemented Vercel static-asset headers
+
+The frontend Vite build emits content-hashed files under `frontend/dist/assets/`. `frontend/vercel.json` applies long-lived immutable caching only to that asset path and `no-cache` to non-asset paths, including the app HTML and SPA routes:
+
+| Request path | `Cache-Control` configured |
 | --- | --- |
 | `/assets/*` | `public, max-age=31536000, immutable` |
-| `index.html` and other unhashed files | `no-cache` |
+| All other frontend paths, including `/` and application routes | `no-cache` |
 
-Make sure a missing `/assets/` file returns 404 rather than `index.html` with the long-lived header.
+The tracked `frontend/vercel.json` uses these rules (shown here in shortened form):
 
-### API (HTTP)
+```json
+{
+   "rewrites": [
+      { "source": "/((?!assets/).*)", "destination": "/index.html" }
+   ],
+   "headers": [
+      {
+         "source": "/assets/(.*)",
+         "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      },
+      {
+         "source": "/((?!assets/).*)",
+         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+   ]
+}
+```
 
-| Request | `Cache-Control` |
-| --- | --- |
-| `GET /api/products`, `/api/products/:id`, `/api/categories`, `/api/reviews/product/:id` without a token, successful | `public, no-cache` |
-| The same with a token, or failing | `no-store` |
-| Everything else under `/api` | `no-store` |
+Hashed filenames can be cached for a year because changed content receives a new URL. Revalidating HTML lets browsers discover the newest asset references after deployment. This configuration applies when the Vercel project Root Directory is `frontend`. The JSON parses locally. A Vercel CLI build was attempted but could not complete in this Windows environment because of a symlink permission error; deployed response headers have not been verified against the live Vercel project.
 
-`no-cache` allows a copy to be kept but requires revalidation before each use. Express's ETag turns an unchanged response into an empty `304`. This saves transfer, not database work. There is no `max-age`, so edits and deletions are visible on the next request. The frontend reads the public catalogue without the login token (`services/publicApi.ts`).
+### Remaining caching and performance limitations
 
-### API (TanStack Query)
+- API ETags reduce repeated response bodies only; API work and database reads still run for conditional requests.
+- Product-list `staleTime` is 20 seconds; it can remain displayed during a background refresh. Checkout and order placement still rely on server-side price and stock checks.
+- No Redis/server-side shared cache, API pagination, or live update channel is implemented. Redis is not required by the current design.
+- Cloudinary and Unsplash CDN behavior, transformed-image delivery, upload deduplication on the real account, and the configured Vercel response headers have not been production-verified.
+- In the existing local browser QA run, all 12 sample card images were requested before scrolling because the browser's lazy-load threshold reached them; lazy loading is configured, but that run did not demonstrate reduced image requests.
+- Static assets outside `/assets/` are served with `no-cache` under the current Vercel rule. Consider long-lived caching for any future content-hashed static directories only after adding an explicit matching rule.
 
-`frontend/src/lib/queryClient.ts` holds only the public product list, product details and category names.
-
-| Data | `staleTime` | Notes |
-| --- | --- | --- |
-| Product list | 20 s | shared by header, footer, home, catalogue and related products |
-| Product details | 0 | shown from cache, rechecked on every visit |
-| Category names | 5 min | admin filter and product form |
-
-`gcTime` is 10 minutes; queries refetch on window focus and reconnect.
-
-**Invalidation:** after any write through the shared API client to products, categories, orders, payments, refunds, reviews, admin or seller paths (and after a rejected cart change), unused catalogue entries are removed and visible ones refetched. Changes made by other people appear on the next refetch; there is no live push.
-
-Carts, checkout, orders, payments, refunds, finance, account and admin records are not put in this cache. Checkout uses the cart from the server, and the server checks price and stock when the order is placed.
-
-### Redis
-
-Not added. The API runs as a single service on MongoDB, public reads are revalidated rather than recomputed from a shared cache, and nothing measured here shows the database to be a bottleneck. Consider Redis (or an equivalent) if the API runs on several instances and catalogue queries become slow under load; server-side pagination and indexes should come first. It would also need invalidation on every stock, price, product and seller-status change.
-
-### Test results (27 December 2026)
-
-| Check | Result |
-| --- | --- |
-| Backend and frontend type check and build | passed |
-| `npm run lint` (JavaScript files only) | passed |
-| Backend API tests, local MongoDB replica set | 64/64 (60 existing, 4 new) |
-| Image URL unit tests | 3/3 |
-| `qa/cache_qa.py`, headless Chromium | 17/17 |
-| `qa/browser_qa.py`, updated for the current UI | 10/10 steps, no horizontal overflow reported |
-
-- Requested widths for the first catalogue card: 240 (390 px phone), 360 (1280 px), 720 (1280 px at 2x).
-- A repeat visit to the catalogue received `304` for the product list.
-- With 12 products, Chromium fetched all card images before scrolling, because its lazy-loading margin covers that distance. A saving from lazy loading was therefore not observed.
-- Home page cumulative layout shift was 0.065 in that run; it was not compared with the earlier build.
-- The JavaScript bundle grew from 521 kB to 556 kB (154 to 165 kB gzip), mainly from TanStack Query.
-
-### Limitations
-
-- Real Cloudinary and Unsplash delivery was not tested: image requests were answered locally and uploads used a stand-in. Verify `f_auto`, CDN headers and de-duplication on the deployed account.
-- Each distinct rendition counts toward Cloudinary's transformation quota.
-- If the Cloudinary account enforces strict transformations, sized URLs will fail and fall back to originals.
-- Static-host headers above are recommendations and have not been applied or tested.
+The repository's previous local QA record (27 December 2026) reports 17/17 checks in `qa/cache_qa.py` and 10/10 workflow steps in `qa/browser_qa.py`. Those runs used local test services and do not verify the deployed Vercel headers or real image-CDN behavior. They were not reproduced during this documentation audit.
 
 ## Security and Configuration Notes
 
